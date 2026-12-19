@@ -24,3 +24,10 @@ n_aRs27rzlI podcast clip
 # Second speaker heard in the captions:
 5vX0JjmafDI
 Evlk9J-B_uc probably a guest talk
+# Clips and re-uploads of multi-speaker videos (over 30% shingle overlap):
+1Nkqzap19QE re-upload of R_HnI9oTv3c, a guest talk
+FHDoiCtRGY8 clip of XueTa4qrMpg (Aman Khan)
+UlsmkFiuwuQ clip of rzl6jR-JDRM, a podcast
+g4C0MmwWs5g clip of OJItZndMUII, the course preview
+# Hosted sessions where an audience or co-host also speaks:
+ZJTop5uqC2U nbdev live coding, twin of pmn7HNfB9r0

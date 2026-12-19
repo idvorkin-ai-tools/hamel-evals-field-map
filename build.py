@@ -140,11 +140,16 @@ def speaker_label(o: dict[str, Any], v: dict[str, Any]) -> str:
 
 
 def solo(v: dict[str, Any]) -> bool:
-    """No guests listed, and short enough (or titled with his name) that nobody else is likely talking.
+    """No guests listed, and short enough that nobody else is likely talking.
     Long guest-less uploads are often office hours or course lessons with several speakers."""
     if v.get("guests") or v["id"] in NOT_SOLO:
         return False
-    return v.get("kind") == "short" or v.get("seconds", 0) < 1500 or "Hamel" in v.get("title", "")
+    return v.get("kind") == "short" or v.get("seconds", 0) < 1500
+
+
+def unname(text: str, v: dict[str, Any]) -> str:
+    """Paraphrases from multi-speaker videos sometimes name Hamel; the captions can't back that."""
+    return text if solo(v) else re.sub(r"\bHamel\b", "the speaker", text)
 
 
 def vtitle(v: dict[str, Any]) -> str:
@@ -190,14 +195,14 @@ def idea_html(i: dict[str, Any], meta: dict[str, dict[str, Any]]) -> str:
     who = sorted({speaker_label(o, meta[o["vid"]]) for o in occ if speaker_label(o, meta[o["vid"]]) and not speaker_label(o, meta[o["vid"]]).startswith("on Hamel")})
     lis = "".join(
         f"<li><span class='d'>{esc(o['date'])}</span> <a href='{yt(o['vid'], o['t'])}' target='_blank' rel='noopener'>{esc(vtitle(meta[o['vid']]))} · {mmss(o['t'])}</a>"
-        f" <span class='who'>{esc(speaker_label(o, meta[o['vid']]))}</span><br><span class='st'>{esc(o['statement'])}</span></li>"
+        f" <span class='who'>{esc(speaker_label(o, meta[o['vid']]))}</span><br><span class='st'>{esc(unname(o['statement'], meta[o['vid']]))}</span></li>"
         for o in occ
     )
     return (
         f"<div class='idea' id='{i['anchor']}'>"
         f"<div class='idea-h'><a class='idea-t' href='#{i['anchor']}'>{esc(i['title'])}</a> {tag}</div>"
-        f"<p class='syn'>{esc(i['synthesis'])}</p>"
-        f"<p class='ex'><span class='lbl'>Example</span>{esc(b.get('support') or b.get('statement'))} "
+        f"<p class='syn'>{esc(i['synthesis'] if any(speaker_label(o, meta[o['vid']]) == 'Hamel' for o in occ) else re.sub(r'\bHamel\b', 'the speaker', i['synthesis']))}</p>"
+        f"<p class='ex'><span class='lbl'>Example</span>{esc(unname(b.get('support') or b.get('statement') or '', bv))} "
         f"<a href='{yt(b['vid'], b['t'])}' target='_blank' rel='noopener'>{esc(vtitle(bv))} · {mmss(b['t'])}</a></p>"
         f"<p class='im'>First said {esc(f['date'][:7])} in <a href='{yt(f['vid'], f['t'])}' target='_blank' rel='noopener'>{esc(f.get('title') or vtitle(meta[f['vid']]))}</a>"
         + (f" · named speakers: {esc(', '.join(who))}" if who else "")
@@ -327,8 +332,8 @@ def spine(ideas: list[dict[str, Any]], meta: dict[str, dict[str, Any]], by_theme
     h.append("  <h1>Hamel Husain, mapped</h1>\n")
     h.append('  <p class="sub">Hamel Husain teaches people how to evaluate and improve AI products: look at your data, write down how it fails, '
              'and measure those failures. His YouTube channel holds years of talks, course lessons, interviews and Shorts. '
-             f'This map pulls the distinct ideas out of {len(long_)} videos and live streams and {len(shorts)} Shorts, merges the ones he repeats, '
-             'and sorts them into twelve themes, so you can see what he keeps coming back to and jump to the moment he says it.</p>\n')
+             f'This map pulls the distinct ideas out of {len(long_)} videos and live streams and {len(shorts)} Shorts, merges the ones that repeat, '
+             'and sorts them into twelve themes, so you can see what the channel keeps coming back to and jump to the moment it is said.</p>\n')
     h.append('  <div class="tldr"><b>In short —</b> the core of the channel is one loop. Read real traces until you can name the ways your product fails; '
              'count those failures; write a narrow check for each one that matters (code where you can, an LLM judge you have checked against your own labels where you must); '
              'fix, and repeat. Most of the other themes are that loop applied somewhere: to retrieval, to agents, to fine-tuning, to an org that has to own it.</div>\n')
