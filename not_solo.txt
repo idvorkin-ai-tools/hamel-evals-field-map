@@ -1,0 +1,26 @@
+# Videos with no listed guest where someone other than Hamel speaks, so a claim is never
+# credited to him by name. One id per line; text after the id is a note.
+# Shorts cut from guest videos (over 50% of their 6-word shingles appear in the guest video):
+DlG_tUXDJBg clip of U_lvjXwg19g (Florian Brand)
+I3laWHC-G48 clip of U_lvjXwg19g
+l4YtvJPaGuA clip of U_lvjXwg19g
+qtzDBNo-2HI clip of U_lvjXwg19g
+v-5XHX4MkkE clip of U_lvjXwg19g
+h5tY2KZJ0w0 clip of U_lvjXwg19g
+2WE0WgQC01Y clip of U_lvjXwg19g
+zD8wbtUl-AE clip of U_lvjXwg19g
+F9ypq-xReoY clip of y0vm_fjkejo
+CptXZ_Urhfc clip of y0vm_fjkejo
+ha7XKJ34Cng clip of wcYnzHJlUR0
+uD1OrtePObA clip of wcYnzHJlUR0
+# Podcast appearances and conversations named in the title:
+QUXQNi6jQ30 w/ Simon Willison
+4xTs4wm7Pio podcast clip
+2cls4xjNdk4 podcast clip
+oMGSzyc44C0 podcast clip
+PhYz6t_ZUe4 podcast clip
+rzl6jR-JDRM podcast clip
+n_aRs27rzlI podcast clip
+# Second speaker heard in the captions:
+5vX0JjmafDI
+Evlk9J-B_uc probably a guest talk

@@ -22,6 +22,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent
 CHANNEL = "https://www.youtube.com/@hamelhusain7140"
+NOT_SOLO = {ln.split()[0] for ln in (ROOT / "not_solo.txt").read_text().splitlines() if ln.strip() and not ln.startswith("#")}
 ALIASES = {"Brian Bishoff": "Bryan Bischof", "Brian Bischof": "Bryan Bischof"}
 
 # (key, page title, short label, one-line description)
@@ -127,7 +128,7 @@ def speaker_label(o: dict[str, Any], v: dict[str, Any]) -> str:
     """Name a speaker only when the video's own title, description or guest list backs it."""
     s = norm(o.get("speaker") or "")
     guests = [norm(g) for g in v.get("guests") or []]
-    if s == "Hamel" and not guests:
+    if s == "Hamel" and solo(v):
         return "Hamel"
     if s and s not in ("Hamel", "unclear", "audience"):
         text = f"{v.get('title', '')} {v.get('description', '')}"
@@ -136,6 +137,14 @@ def speaker_label(o: dict[str, Any], v: dict[str, Any]) -> str:
     if s == "audience":
         return "an audience question"
     return "on Hamel's channel" + (f", with {', '.join(guests)}" if guests else "")
+
+
+def solo(v: dict[str, Any]) -> bool:
+    """No guests listed, and short enough (or titled with his name) that nobody else is likely talking.
+    Long guest-less uploads are often office hours or course lessons with several speakers."""
+    if v.get("guests") or v["id"] in NOT_SOLO:
+        return False
+    return v.get("kind") == "short" or v.get("seconds", 0) < 1500 or "Hamel" in v.get("title", "")
 
 
 def vtitle(v: dict[str, Any]) -> str:
@@ -207,7 +216,8 @@ def catalog_html(its: list[dict[str, Any]], meta: dict[str, dict[str, Any]]) -> 
             out.append(f"<div class='family'>{esc(fam)}</div>")
         cur = fam
         out.append(idea_html(i, meta))
-    return "\n".join(out)
+    # Double-quote every attribute so link checkers that expect href="…"/id="…" see them.
+    return re.sub(r"(\w+)='([^']*)'", r'\1="\2"', "\n".join(out))
 
 
 def theme_page(key: str, its: list[dict[str, Any]], meta: dict[str, dict[str, Any]], prose: str) -> str:
@@ -442,7 +452,7 @@ def digest(key: str, its: list[dict[str, Any]], meta: dict[str, dict[str, Any]])
     out.append("\n# Videos cited in this theme (id · date · kind · guests · title)\n")
     for v in vids:
         m = meta[v]
-        g = ", ".join(dict.fromkeys(norm(x) for x in m.get("guests") or [])) or "none (solo)"
+        g = ", ".join(dict.fromkeys(norm(x) for x in m.get("guests") or [])) or ("none (solo)" if solo(m) else "none listed, but likely several speakers (not solo)")
         out.append(f"- {v} · {m.get('date')} · {m.get('kind')} · guests: {g} · {vtitle(m)}\n")
     return "".join(out)
 
@@ -464,7 +474,7 @@ def main() -> None:
         p = a.prose / f"{key}.html" if a.prose else None
         prose = p.read_text() if p and p.exists() else ""
         doc = theme_page(key, by_theme[key], meta, prose)
-        rendered += doc.count("<div class='idea' id=")
+        rendered += doc.count('<div class="idea" id=')
         put(ROOT / "themes" / f"{key}.html", doc)
         if a.digests:
             a.digests.mkdir(parents=True, exist_ok=True)
